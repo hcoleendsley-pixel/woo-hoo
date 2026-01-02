@@ -1,7 +1,7 @@
 # Plan - Fretboard Core Visualization
 
 ## Phase 1: Foundational Musical Logic
-- [ ] Task: Define `Tuning` and `Scale` ScriptableObjects to store musical data.
+- [x] Task: Define `Tuning` and `Scale` ScriptableObjects to store musical data. [197c877]
 - [ ] Task: Implement `MusicalMath` utility to calculate note positions and intervals.
 - [ ] Task: Conductor - User Manual Verification 'Foundational Musical Logic' (Protocol in workflow.md)
 
