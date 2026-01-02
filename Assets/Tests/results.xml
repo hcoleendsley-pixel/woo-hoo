@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Passed" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-01-02 19:16:23Z" end-time="2026-01-02 19:16:23Z" duration="0.1210376">
+  <test-suite type="TestSuite" id="1000" name="Unity_Project_3_FretAi" fullname="Unity_Project_3_FretAi" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-01-02 19:16:23Z" end-time="2026-01-02 19:16:23Z" duration="0.121038" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1004" name="FretAi.Tests.EditMode.dll" fullname="C:/Users/hayde/Unity_Project_3_FretAi/Library/ScriptAssemblies/FretAi.Tests.EditMode.dll" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-01-02 19:16:23Z" end-time="2026-01-02 19:16:23Z" duration="0.100795" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="19984" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1005" name="FretAi" fullname="FretAi" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-01-02 19:16:23Z" end-time="2026-01-02 19:16:23Z" duration="0.099065" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1006" name="Tests" fullname="FretAi.Tests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-01-02 19:16:23Z" end-time="2026-01-02 19:16:23Z" duration="0.096722" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1007" name="EditMode" fullname="FretAi.Tests.EditMode" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-01-02 19:16:23Z" end-time="2026-01-02 19:16:23Z" duration="0.095101" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1008" name="Core" fullname="FretAi.Tests.EditMode.Core" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-01-02 19:16:23Z" end-time="2026-01-02 19:16:23Z" duration="0.094104" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestSuite" id="1009" name="Data" fullname="FretAi.Tests.EditMode.Core.Data" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-01-02 19:16:23Z" end-time="2026-01-02 19:16:23Z" duration="0.093475" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-suite type="TestFixture" id="1001" name="MusicalDataTests" fullname="FretAi.Tests.EditMode.Core.Data.MusicalDataTests" classname="FretAi.Tests.EditMode.Core.Data.MusicalDataTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-01-02 19:16:23Z" end-time="2026-01-02 19:16:23Z" duration="0.090326" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1003" name="Scale_StoresIntervals" fullname="FretAi.Tests.EditMode.Core.Data.MusicalDataTests.Scale_StoresIntervals" methodname="Scale_StoresIntervals" classname="FretAi.Tests.EditMode.Core.Data.MusicalDataTests" runstate="Runnable" seed="1448599947" result="Passed" start-time="2026-01-02 19:16:23Z" end-time="2026-01-02 19:16:23Z" duration="0.045427" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1002" name="Tuning_StoresStringPitches" fullname="FretAi.Tests.EditMode.Core.Data.MusicalDataTests.Tuning_StoresStringPitches" methodname="Tuning_StoresStringPitches" classname="FretAi.Tests.EditMode.Core.Data.MusicalDataTests" runstate="Runnable" seed="1736058648" result="Passed" start-time="2026-01-02 19:16:23Z" end-time="2026-01-02 19:16:23Z" duration="0.001492" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <output><![CDATA[Saving results to: Assets/Tests/results.xml
+]]></output>
+                  </test-case>
+                </test-suite>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
