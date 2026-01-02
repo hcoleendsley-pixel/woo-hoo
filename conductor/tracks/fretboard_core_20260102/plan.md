@@ -2,7 +2,7 @@
 
 ## Phase 1: Foundational Musical Logic
 - [x] Task: Define `Tuning` and `Scale` ScriptableObjects to store musical data. [197c877]
-- [ ] Task: Implement `MusicalMath` utility to calculate note positions and intervals.
+- [x] Task: Implement `MusicalMath` utility to calculate note positions and intervals. [afbc4cd]
 - [ ] Task: Conductor - User Manual Verification 'Foundational Musical Logic' (Protocol in workflow.md)
 
 ## Phase 2: Fretboard UI Scaffolding
