@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <ui:Style src="../Styles/Fretboard.uss" />
+    <ui:VisualElement name="FretboardContainer" class="fretboard-container">
+        <!-- Strings and Frets will be generated here -->
+    </ui:VisualElement>
+</ui:UXML>

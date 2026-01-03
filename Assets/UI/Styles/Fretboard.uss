@@ -1,0 +1,50 @@
+.fretboard-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(32, 32, 32);
+}
+
+.string-line {
+    height: 2px;
+    width: 100%;
+    background-color: rgb(200, 200, 200);
+    position: absolute;
+}
+
+.fret-line {
+    width: 2px;
+    height: 100%;
+    background-color: rgb(150, 150, 150);
+    position: absolute;
+}
+
+.note-marker {
+    width: 24px;
+    height: 24px;
+    border-radius: 12px;
+    background-color: rgb(255, 255, 255);
+    position: absolute;
+    align-items: center;
+    justify-content: center;
+    /* Center the marker on the intersection */
+    translate: -50% -50%;
+}
+
+.note-text {
+    color: rgb(0, 0, 0);
+    font-size: 10px;
+    -unity-font-style: bold;
+}
+
+.note-marker {
+    width: 20px;
+    height: 20px;
+    border-radius: 10px;
+    background-color: rgb(255, 255, 255);
+    position: absolute;
+    align-items: center;
+    justify-content: center;
+}
