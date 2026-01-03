@@ -24,7 +24,7 @@ public class FretboardSceneBuilder
         // Create Fretboard GameObject
         var fretboardGO = new GameObject("Fretboard");
         var uiDoc = fretboardGO.AddComponent<UIDocument>();
-        var renderer = fretboardGO.AddComponent<FretboardRenderer>();
+        var visualizer = fretboardGO.AddComponent<FretboardVisualizer>();
 
         // Load or Create PanelSettings
         string panelSettingsPath = "Assets/UI/DefaultPanelSettings.asset";
@@ -66,14 +66,34 @@ public class FretboardSceneBuilder
             AssetDatabase.SaveAssets();
         }
 
-        // Assign Tuning to Renderer
-        var so = new SerializedObject(renderer);
+        // Assign Tuning to Visualizer
+        var so = new SerializedObject(visualizer);
         var tuningProp = so.FindProperty("currentTuning");
         if (tuningProp != null)
         {
             tuningProp.objectReferenceValue = tuning;
-            so.ApplyModifiedProperties();
         }
+
+        // Load and Assign Scale
+        string scalePath = "Assets/New Scale.asset";
+        var scale = AssetDatabase.LoadAssetAtPath<FretAi.Core.Data.Scale>(scalePath);
+        if (scale == null)
+        {
+            scale = ScriptableObject.CreateInstance<FretAi.Core.Data.Scale>();
+            scale.ScaleName = "C Major";
+            // Intervals: 2, 2, 1, 2, 2, 2, 1
+            scale.Intervals = new int[] { 2, 2, 1, 2, 2, 2, 1 }; 
+            AssetDatabase.CreateAsset(scale, scalePath);
+            AssetDatabase.SaveAssets();
+        }
+
+        var scaleProp = so.FindProperty("currentScale");
+        if (scaleProp != null)
+        {
+            scaleProp.objectReferenceValue = scale;
+        }
+
+        so.ApplyModifiedProperties();
 
         // Save Scene
         string scenePath = "Assets/Scenes/FretboardTest.unity";
