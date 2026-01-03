@@ -2,6 +2,9 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using FretAi.Core;
 using FretAi.Core.Data;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace FretAi.Visuals
 {
@@ -27,6 +30,10 @@ namespace FretAi.Visuals
         private VisualElement root;
         private VisualElement fretboardContainer;
         private VisualElement overlayContainer;
+        
+        // State
+        private List<(int pitch, int interval, VisualElement element)> activeNotes = new List<(int, int, VisualElement)>();
+        private Coroutine currentAnimation;
 
         // SVG Geometry Constants (Must match Python generation script)
         private const float SvgWidth = 1100.0f;
@@ -50,108 +57,14 @@ namespace FretAi.Visuals
             // Setup Button
             var toggleBtn = root.Q<Button>("ToggleLabelModeBtn");
             if (toggleBtn != null) toggleBtn.clicked += OnToggleLabelMode;
+            
+            var playBtn = root.Q<Button>("PlayScaleBtn");
+            if (playBtn != null) playBtn.clicked += OnPlayScale;
 
             // Render initial state
             RenderFretboardBackground();
             RenderOverlay();
         }
-
-        private void RenderFretboardBackground()
-        {
-            if (fretboardContainer == null) return;
-            
-            // Clear but preserve overlay container if it exists (it's a child)
-            // Actually, best to rebuild everything.
-            fretboardContainer.Clear();
-            
-            // Re-create Overlay Container
-            overlayContainer = new VisualElement();
-            overlayContainer.name = "NoteOverlayContainer";
-            overlayContainer.style.position = Position.Absolute;
-            overlayContainer.style.left = 0;
-            overlayContainer.style.top = 0;
-            overlayContainer.style.right = 0;
-            overlayContainer.style.bottom = 0;
-            fretboardContainer.Add(overlayContainer);
-
-            // 1. Render Nut
-            var nut = new VisualElement();
-            nut.AddToClassList("fret-line");
-            nut.style.width = 8;
-            nut.style.backgroundColor = new StyleColor(new Color(0.8f, 0.8f, 0.8f)); // Light Grey
-            float nutX = (OffsetX - 4) / SvgWidth * 100f; // Centered on OffsetX
-            nut.style.left = new Length(nutX, LengthUnit.Percent);
-            fretboardContainer.Add(nut);
-
-            // 2. Render Frets
-            for (int i = 1; i <= 13; i++) // Show up to 13
-            {
-                float pos = ScaleLength - (ScaleLength / Mathf.Pow(2f, i / 12f));
-                float x = OffsetX + pos;
-                float xPercent = x / SvgWidth * 100f;
-
-                var fret = new VisualElement();
-                fret.AddToClassList("fret-line");
-                fret.style.left = new Length(xPercent, LengthUnit.Percent);
-                fretboardContainer.Add(fret);
-            }
-
-            // 3. Render Inlays
-            int[] singleInlays = { 3, 5, 7, 9 };
-            foreach (int f in singleInlays)
-            {
-                CreateInlay(f, false);
-            }
-            CreateInlay(12, true);
-
-            // 4. Render Strings
-            int stringCount = currentTuning != null ? currentTuning.StringMidiPitches.Length : 6;
-            for (int i = 0; i < stringCount; i++)
-            {
-                // Logic: visualIndex 0 (Top) to 5 (Bottom).
-                // Thickness increases with i.
-                float y = TopMargin + i * StringSpacing;
-                float yPercent = y / SvgHeight * 100f;
-                
-                var str = new VisualElement();
-                str.AddToClassList("string-line");
-                str.style.top = new Length(yPercent, LengthUnit.Percent);
-                str.style.height = 1 + (i * 0.5f); // Progressive thickness
-                str.style.backgroundColor = new StyleColor(new Color(0.7f, 0.7f, 0.7f)); // Silver
-                fretboardContainer.Add(str);
-            }
-            
-            // Ensure overlay is on top (re-add or set z-index)
-            fretboardContainer.BringToFront(overlayContainer);
-        }
-
-        private void CreateInlay(int fretIndex, bool doubleDot)
-        {
-            float posCurrent = ScaleLength - (ScaleLength / Mathf.Pow(2f, fretIndex / 12f));
-            float posPrev = ScaleLength - (ScaleLength / Mathf.Pow(2f, (fretIndex - 1) / 12f));
-            float centerX = OffsetX + (posCurrent + posPrev) / 2f;
-            float xPercent = centerX / SvgWidth * 100f;
-
-            if (doubleDot)
-            {
-                CreateDot(xPercent, (SvgHeight / 2f - 40) / SvgHeight * 100f);
-                CreateDot(xPercent, (SvgHeight / 2f + 40) / SvgHeight * 100f);
-            }
-            else
-            {
-                CreateDot(xPercent, 50f); // Center
-            }
-        }
-
-        private void CreateDot(float xPercent, float yPercent)
-        {
-            var dot = new VisualElement();
-            dot.AddToClassList("inlay-dot");
-            dot.style.left = new Length(xPercent, LengthUnit.Percent);
-            dot.style.top = new Length(yPercent, LengthUnit.Percent);
-            fretboardContainer.Add(dot);
-        }
-
 
         private void OnDisable()
         {
@@ -159,7 +72,62 @@ namespace FretAi.Visuals
             {
                 var toggleBtn = root.Q<Button>("ToggleLabelModeBtn");
                 if (toggleBtn != null) toggleBtn.clicked -= OnToggleLabelMode;
+                
+                var playBtn = root.Q<Button>("PlayScaleBtn");
+                if (playBtn != null) playBtn.clicked -= OnPlayScale;
             }
+        }
+
+        private void OnPlayScale()
+        {
+            if (currentAnimation != null) StopCoroutine(currentAnimation);
+            currentAnimation = StartCoroutine(PlayScaleRoutine());
+        }
+
+        private IEnumerator PlayScaleRoutine()
+        {
+            // Dim all
+            foreach (var n in activeNotes)
+            {
+                n.element.style.opacity = 0.2f;
+                n.element.style.scale = new Scale(Vector3.one * 0.8f);
+            }
+
+            // Iterate 0 (Root) to 7 (Octave/7th) depending on scale length
+            // Scale Intervals usually define steps. 
+            // C Major: C D E F G A B (7 notes).
+            int steps = currentScale.Intervals.Length; 
+            
+            for (int i = 0; i < steps; i++) // 0 to 6 for heptatonic
+            {
+                // i is the 0-based interval index (0=Root, 1=2nd...)
+                // Highlight all notes with this interval
+                var intervalNotes = activeNotes.Where(x => x.interval == i).ToList();
+                
+                foreach (var n in intervalNotes)
+                {
+                    n.element.style.opacity = 1f;
+                    n.element.style.scale = new Scale(Vector3.one * 1.3f);
+                }
+
+                yield return new WaitForSeconds(0.5f);
+
+                // Dim again
+                foreach (var n in intervalNotes)
+                {
+                    n.element.style.opacity = 0.2f;
+                    n.element.style.scale = new Scale(Vector3.one * 0.8f);
+                }
+            }
+
+            // Restore all
+            foreach (var n in activeNotes)
+            {
+                n.element.style.opacity = 1f;
+                n.element.style.scale = new Scale(Vector3.one);
+            }
+            
+            currentAnimation = null;
         }
 
         private void OnToggleLabelMode()
@@ -182,15 +150,17 @@ namespace FretAi.Visuals
         {
             if (overlayContainer == null)
             {
-                // Try finding it again
                 if (root != null) overlayContainer = root.Q<VisualElement>("NoteOverlayContainer");
                 if (overlayContainer == null) return;
             }
 
             overlayContainer.Clear();
+            activeNotes.Clear();
+            if (currentAnimation != null) StopCoroutine(currentAnimation);
 
             if (currentTuning == null || currentScale == null) return;
 
+            var noteElements = new List<(int pitch, VisualElement element)>();
             int stringCount = currentTuning.StringMidiPitches.Length;
             
             // Loop Strings
@@ -199,7 +169,6 @@ namespace FretAi.Visuals
                 int openPitch = currentTuning.StringMidiPitches[s];
                 float yPercent = GetStringYPercent(s);
 
-                // Loop Frets (0 to 12)
                 for (int f = 0; f <= 12; f++)
                 {
                     if (f == 0 && !showOpenStrings) continue;
@@ -208,13 +177,44 @@ namespace FretAi.Visuals
 
                     if (MusicalMath.IsNoteInScale(notePitch, rootNote, currentScale))
                     {
-                        CreateNoteVisual(f, notePitch, yPercent);
+                        var el = CreateNoteVisual(f, notePitch, yPercent);
+                        // Hide initially
+                        el.AddToClassList("note-hidden");
+                        noteElements.Add((notePitch, el));
+                        
+                        // Store in activeNotes for playback
+                        int interval = MusicalMath.GetIntervalIndex(notePitch, rootNote, currentScale);
+                        activeNotes.Add((notePitch, interval, el));
                     }
                 }
             }
+
+            // Start Animation
+            if (Application.isPlaying)
+            {
+                currentAnimation = StartCoroutine(AnimateEntrance(noteElements));
+            }
+            else
+            {
+                // In Editor, just show them
+                foreach(var item in noteElements) item.element.RemoveFromClassList("note-hidden");
+            }
         }
 
-        private void CreateNoteVisual(int fretIndex, int notePitch, float yPercent)
+        private IEnumerator AnimateEntrance(List<(int pitch, VisualElement element)> notes)
+        {
+            // Sort by pitch (low to high)
+            var sortedNotes = notes.OrderBy(x => x.pitch).ToList();
+
+            foreach (var item in sortedNotes)
+            {
+                item.element.RemoveFromClassList("note-hidden");
+                // Small delay for cascade effect
+                yield return new WaitForSeconds(0.03f);
+            }
+        }
+
+        private VisualElement CreateNoteVisual(int fretIndex, int notePitch, float yPercent)
         {
             var noteMarker = new VisualElement();
             noteMarker.AddToClassList("note-marker");
@@ -224,6 +224,13 @@ namespace FretAi.Visuals
             noteMarker.style.left = new Length(xPercent, LengthUnit.Percent);
             noteMarker.style.top = new Length(yPercent, LengthUnit.Percent);
 
+            // Check if Root
+            int intervalIdx = MusicalMath.GetIntervalIndex(notePitch, rootNote, currentScale);
+            if (intervalIdx == 0)
+            {
+                noteMarker.AddToClassList("root-note");
+            }
+
             // Label
             if (labelMode != LabelMode.None)
             {
@@ -232,11 +239,12 @@ namespace FretAi.Visuals
                 if (labelMode == LabelMode.NoteName)
                     label.text = MusicalMath.GetNoteName(notePitch);
                 else
-                    label.text = (MusicalMath.GetIntervalIndex(notePitch, rootNote, currentScale) + 1).ToString();
+                    label.text = (intervalIdx + 1).ToString();
                 noteMarker.Add(label);
             }
 
             overlayContainer.Add(noteMarker);
+            return noteMarker;
         }
 
         // --- Geometry Helpers ---

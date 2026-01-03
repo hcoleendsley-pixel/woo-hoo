@@ -38,6 +38,31 @@
     align-items: center;
     justify-content: center;
     translate: -50% -50%;
+    
+    /* Transitions for smooth state changes */
+    transition-property: background-color, scale, opacity;
+    transition-duration: 0.2s;
+    transition-timing-function: ease-out;
+}
+
+.note-marker:hover {
+    scale: 1.2;
+    background-color: rgb(200, 200, 255);
+}
+
+.root-note {
+    background-color: rgb(255, 215, 0); /* Gold */
+    border-width: 2px;
+    border-color: rgb(255, 255, 255);
+}
+
+.root-note:hover {
+    background-color: rgb(255, 230, 100);
+}
+
+.note-hidden {
+    opacity: 0;
+    scale: 0.5;
 }
 
 .note-text {
