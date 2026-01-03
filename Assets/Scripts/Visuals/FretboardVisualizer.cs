@@ -206,7 +206,7 @@ namespace FretAi.Visuals
                 fretboardContainer.Add(str);
             }
             
-            fretboardContainer.BringToFront(overlayContainer);
+            overlayContainer.BringToFront();
         }
 
         private void CreateInlay(int fretIndex, bool doubleDot)
