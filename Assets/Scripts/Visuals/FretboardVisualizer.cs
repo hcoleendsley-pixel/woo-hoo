@@ -90,7 +90,7 @@ namespace FretAi.Visuals
             foreach (var n in activeNotes)
             {
                 n.element.style.opacity = 0.2f;
-                n.element.style.scale = new Scale(Vector3.one * 0.8f);
+                n.element.style.scale = new StyleScale(new UnityEngine.UIElements.Scale(Vector3.one * 0.8f));
             }
 
             // Iterate 0 (Root) to 7 (Octave/7th) depending on scale length
@@ -107,7 +107,7 @@ namespace FretAi.Visuals
                 foreach (var n in intervalNotes)
                 {
                     n.element.style.opacity = 1f;
-                    n.element.style.scale = new Scale(Vector3.one * 1.3f);
+                    n.element.style.scale = new StyleScale(new UnityEngine.UIElements.Scale(Vector3.one * 1.3f));
                 }
 
                 yield return new WaitForSeconds(0.5f);
@@ -116,7 +116,7 @@ namespace FretAi.Visuals
                 foreach (var n in intervalNotes)
                 {
                     n.element.style.opacity = 0.2f;
-                    n.element.style.scale = new Scale(Vector3.one * 0.8f);
+                    n.element.style.scale = new StyleScale(new UnityEngine.UIElements.Scale(Vector3.one * 0.8f));
                 }
             }
 
@@ -124,7 +124,7 @@ namespace FretAi.Visuals
             foreach (var n in activeNotes)
             {
                 n.element.style.opacity = 1f;
-                n.element.style.scale = new Scale(Vector3.one);
+                n.element.style.scale = new StyleScale(new UnityEngine.UIElements.Scale(Vector3.one));
             }
             
             currentAnimation = null;
@@ -143,6 +143,97 @@ namespace FretAi.Visuals
             if (toggleBtn != null) toggleBtn.text = $"Toggle Labels: {labelMode}";
 
             RenderOverlay();
+        }
+
+        private void RenderFretboardBackground()
+        {
+            if (fretboardContainer == null) return;
+            
+            fretboardContainer.Clear();
+            
+            // Re-create Overlay Container
+            overlayContainer = new VisualElement();
+            overlayContainer.name = "NoteOverlayContainer";
+            overlayContainer.style.position = Position.Absolute;
+            overlayContainer.style.left = 0;
+            overlayContainer.style.top = 0;
+            overlayContainer.style.right = 0;
+            overlayContainer.style.bottom = 0;
+            fretboardContainer.Add(overlayContainer);
+
+            // 1. Render Nut
+            var nut = new VisualElement();
+            nut.AddToClassList("fret-line");
+            nut.style.width = 8;
+            nut.style.backgroundColor = new StyleColor(new Color(0.8f, 0.8f, 0.8f)); // Light Grey
+            float nutX = (OffsetX - 4) / SvgWidth * 100f; // Centered on OffsetX
+            nut.style.left = new Length(nutX, LengthUnit.Percent);
+            fretboardContainer.Add(nut);
+
+            // 2. Render Frets
+            for (int i = 1; i <= 13; i++) // Show up to 13
+            {
+                float pos = ScaleLength - (ScaleLength / Mathf.Pow(2f, i / 12f));
+                float x = OffsetX + pos;
+                float xPercent = x / SvgWidth * 100f;
+
+                var fret = new VisualElement();
+                fret.AddToClassList("fret-line");
+                fret.style.left = new Length(xPercent, LengthUnit.Percent);
+                fretboardContainer.Add(fret);
+            }
+
+            // 3. Render Inlays
+            int[] singleInlays = { 3, 5, 7, 9 };
+            foreach (int f in singleInlays)
+            {
+                CreateInlay(f, false);
+            }
+            CreateInlay(12, true);
+
+            // 4. Render Strings
+            int stringCount = currentTuning != null ? currentTuning.StringMidiPitches.Length : 6;
+            for (int i = 0; i < stringCount; i++)
+            {
+                float y = TopMargin + i * StringSpacing;
+                float yPercent = y / SvgHeight * 100f;
+                
+                var str = new VisualElement();
+                str.AddToClassList("string-line");
+                str.style.top = new Length(yPercent, LengthUnit.Percent);
+                str.style.height = 1 + (i * 0.5f); // Progressive thickness
+                str.style.backgroundColor = new StyleColor(new Color(0.7f, 0.7f, 0.7f)); // Silver
+                fretboardContainer.Add(str);
+            }
+            
+            fretboardContainer.BringToFront(overlayContainer);
+        }
+
+        private void CreateInlay(int fretIndex, bool doubleDot)
+        {
+            float posCurrent = ScaleLength - (ScaleLength / Mathf.Pow(2f, fretIndex / 12f));
+            float posPrev = ScaleLength - (ScaleLength / Mathf.Pow(2f, (fretIndex - 1) / 12f));
+            float centerX = OffsetX + (posCurrent + posPrev) / 2f;
+            float xPercent = centerX / SvgWidth * 100f;
+
+            if (doubleDot)
+            {
+                CreateDot(xPercent, (SvgHeight / 2f - 40) / SvgHeight * 100f);
+                CreateDot(xPercent, (SvgHeight / 2f + 40) / SvgHeight * 100f);
+            }
+            else
+            {
+                CreateDot(xPercent, 50f); // Center
+            }
+        }
+
+        private void CreateDot(float xPercent, float yPercent)
+        {
+            var dot = new VisualElement();
+            dot.AddToClassList("inlay-dot");
+            dot.style.left = new Length(xPercent, LengthUnit.Percent);
+            dot.style.top = new Length(yPercent, LengthUnit.Percent);
+            fretboardContainer.Add(dot);
         }
 
         [ContextMenu("Force Render")]
